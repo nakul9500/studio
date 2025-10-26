@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { PanelLeft, Search } from 'lucide-react';
 import { usePathname } from 'next/navigation';
 
+import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
