@@ -1,8 +1,9 @@
 'use client';
 
-import { useFormState, useFormStatus } from 'react-dom';
+import { useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import Link from 'next/link';
-import { Loader2, ClipboardCheck, AlertTriangle } from 'lucide-react';
+import { Loader2, ClipboardCheck, AlertTriangle, AlertCircle } from 'lucide-react';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { Textarea } from '@/components/ui/textarea';
@@ -35,7 +36,7 @@ const initialState = {
 };
 
 export function DepressionScreener() {
-  const [state, formAction] = useFormState(performScreening, initialState);
+  const [state, formAction] = useActionState(performScreening, initialState);
 
   const form = useForm<z.infer<typeof formSchema>>({
     resolver: zodResolver(formSchema),

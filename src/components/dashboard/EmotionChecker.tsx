@@ -1,7 +1,7 @@
 'use client';
 
-import { useRef, useState, useEffect } from 'react';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useRef, useState, useEffect, useActionState } from 'react';
+import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { Camera, Upload, Smile, Music, Loader2, AlertCircle } from 'lucide-react';
 
@@ -41,8 +41,8 @@ const initialState = {
 
 export function EmotionChecker() {
   const { addMoodEntry } = useMoodHistory();
-  const [state, formAction] = useFormState(getEmotionFromImage, initialState);
-  const [musicState, musicFormAction] = useFormState(getMusicSuggestion, state);
+  const [state, formAction] = useActionState(getEmotionFromImage, initialState);
+  const [musicState, musicFormAction] = useActionState(getMusicSuggestion, state);
   
   const { toast } = useToast();
 
