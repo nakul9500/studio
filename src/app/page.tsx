@@ -59,7 +59,11 @@ export default function Home() {
             <AppLogo className="h-8 w-8" />
             <span className="text-xl font-bold tracking-tight">Mindful Mirror</span>
           </Link>
-          <GetStartedButton />
+          <div className="hidden md:flex items-center gap-4">
+            <Button variant="link" asChild><Link href="/about">About</Link></Button>
+            <Button variant="link" asChild><Link href="/contact">Contact Us</Link></Button>
+            <GetStartedButton />
+          </div>
         </nav>
       </header>
 
