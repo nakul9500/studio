@@ -49,25 +49,10 @@ export function EmotionChecker() {
 
   const [imagePreview, setImagePreview] = useState<string | null>(null);
   const [activeTab, setActiveTab] = useState('camera');
+  const [hasCameraPermission, setHasCameraPermission] = useState<boolean | null>(null);
   
   const videoRef = useRef<HTMLVideoElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
-
-  const startCamera = async () => {
-    try {
-      const stream = await navigator.mediaDevices.getUserMedia({ video: true });
-      if (videoRef.current) {
-        videoRef.current.srcObject = stream;
-      }
-    } catch (err) {
-      console.error("Error accessing camera: ", err);
-      toast({
-        variant: 'destructive',
-        title: 'Camera Error',
-        description: 'Could not access the camera. Please check permissions and try again.',
-      });
-    }
-  };
 
   const stopCamera = () => {
     if (videoRef.current && videoRef.current.srcObject) {
@@ -106,12 +91,45 @@ export function EmotionChecker() {
   
   const reset = () => {
     setImagePreview(null);
-    if(activeTab === 'camera') startCamera();
+    if(activeTab === 'camera') {
+       const getCameraPermission = async () => {
+        try {
+          const stream = await navigator.mediaDevices.getUserMedia({ video: true });
+          setHasCameraPermission(true);
+          if (videoRef.current) {
+            videoRef.current.srcObject = stream;
+          }
+        } catch (error) {
+          console.error('Error accessing camera:', error);
+          setHasCameraPermission(false);
+        }
+      };
+      getCameraPermission();
+    }
   };
 
   useEffect(() => {
+    const getCameraPermission = async () => {
+      try {
+        const stream = await navigator.mediaDevices.getUserMedia({video: true});
+        setHasCameraPermission(true);
+
+        if (videoRef.current) {
+          videoRef.current.srcObject = stream;
+        }
+      } catch (error) {
+        console.error('Error accessing camera:', error);
+        setHasCameraPermission(false);
+        toast({
+          variant: 'destructive',
+          title: 'Camera Access Denied',
+          description: 'Please enable camera permissions in your browser settings to use this app.',
+        });
+      }
+    };
+
     if (activeTab === 'camera') {
-      startCamera();
+      getCameraPermission();
     } else {
       stopCamera();
     }
@@ -151,9 +169,18 @@ export function EmotionChecker() {
                 {!imagePreview ? (
                   <div className="space-y-4">
                     <div className="w-full aspect-video bg-secondary rounded-md overflow-hidden flex items-center justify-center">
-                      <video ref={videoRef} autoPlay playsInline className="h-full w-full object-cover"></video>
+                       <video ref={videoRef} className="w-full aspect-video rounded-md" autoPlay muted playsInline />
                     </div>
-                    <Button onClick={takePicture} className="w-full" disabled={!videoRef.current?.srcObject}>
+                     {hasCameraPermission === false && (
+                        <Alert variant="destructive">
+                            <AlertCircle className="h-4 w-4" />
+                            <AlertTitle>Camera Access Required</AlertTitle>
+                            <AlertDescription>
+                            Please allow camera access in your browser settings to use this feature.
+                            </AlertDescription>
+                        </Alert>
+                    )}
+                    <Button onClick={takePicture} className="w-full" disabled={!hasCameraPermission}>
                       <Camera className="mr-2 h-4 w-4" /> Take Picture
                     </Button>
                   </div>
