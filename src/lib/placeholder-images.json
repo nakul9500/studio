@@ -1,3 +1,46 @@
 {
-  "placeholderImages": []
+  "placeholderImages": [
+    {
+      "id": "hero-wellbeing",
+      "description": "A serene landscape reflecting in calm water, representing mental clarity and peace.",
+      "imageUrl": "https://images.unsplash.com/photo-1761237697038-91334ff58bdf?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxMHx8c2VyZW5lJTIwbGFuZHNjYXBlfGVufDB8fHx8MTc2MTM0OTkzMXww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "serene landscape"
+    },
+    {
+      "id": "resource-breathing",
+      "description": "A person practicing deep breathing exercises in a calm setting.",
+      "imageUrl": "https://images.unsplash.com/photo-1716284130499-470a2d2b200e?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwzfHxicmVhdGhpbmclMjBleGVyY2lzZXxlbnwwfHx8fDE3NjE0NjIxODd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "breathing exercise"
+    },
+    {
+      "id": "resource-mindfulness",
+      "description": "Close-up of stacked stones on a beach, symbolizing balance and mindfulness.",
+      "imageUrl": "https://images.unsplash.com/photo-1602192509154-0b900ee1f851?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw2fHxtaW5kZnVsbmVzcyUyMG1lZGl0YXRpb258ZW58MHx8fHwxNzYxMzcxMTEzfDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "mindfulness meditation"
+    },
+    {
+      "id": "resource-community",
+      "description": "A diverse group of people sitting in a circle, representing a support group.",
+      "imageUrl": "https://images.unsplash.com/photo-1604881991720-f91add269bed?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw3fHxzdXBwb3J0JTIwZ3JvdXB8ZW58MHx8fHwxNzYxNDUyNzI1fDA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "support group"
+    },
+    {
+      "id": "resource-professional",
+      "description": "A welcoming and professional therapy office.",
+      "imageUrl": "https://images.unsplash.com/photo-1533090161767-e6ffed986c88?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw0fHx0aGVyYXB5JTIwb2ZmaWNlfGVufDB8fHx8MTc2MTQ2MjE4N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "therapy office"
+    },
+    {
+      "id": "resource-journaling",
+      "description": "A person writing in a journal with a cup of tea nearby.",
+      "imageUrl": "https://images.unsplash.com/photo-1628578823554-6cd20f313929?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHw5fHxqb3VybmFsaW5nJTIwY2FsbXxlbnwwfHx8fDE3NjE0NjIxODd8MA&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "journaling calm"
+    },
+    {
+      "id": "resource-hotline",
+      "description": "A vintage telephone, representing a crisis hotline.",
+      "imageUrl": "https://images.unsplash.com/photo-1677699554298-74f090641432?crop=entropy&cs=tinysrgb&fit=max&fm=jpg&ixid=M3w3NDE5ODJ8MHwxfHNlYXJjaHwxfHx0ZWxlcGhvbmUlMjBzdXBwb3J0fGVufDB8fHx8MTc2MTQ2MjE4N3ww&ixlib=rb-4.1.0&q=80&w=1080",
+      "imageHint": "telephone support"
+    }
+  ]
 }
