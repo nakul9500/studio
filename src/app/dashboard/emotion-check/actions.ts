@@ -3,8 +3,8 @@
 import { z } from 'zod';
 import { analyzeUserEmotionFromImage } from '@/ai/flows/analyze-user-emotion-from-image';
 import { suggestSoothingMusic } from '@/ai/flows/suggest-soothing-music';
-import { getFirestore, collection, addDoc, serverTimestamp } from 'firebase/firestore';
-import { initializeFirebase } from '@/firebase';
+import { collection, serverTimestamp } from 'firebase/firestore';
+import { initializeFirebase, addDocumentNonBlocking, getSdks } from '@/firebase';
 
 const imageSchema = z.object({
   photoDataUri: z.string().refine(
@@ -40,21 +40,27 @@ export async function getEmotionFromImage(prevState: any, formData: FormData) {
     const analysis = await analyzeUserEmotionFromImage({ photoDataUri });
 
     // Save to Firestore
-    const { firestore } = initializeFirebase();
+    const { firestore } = getSdks(initializeFirebase().firebaseApp);
     const emotionAnalysesRef = collection(firestore, 'users', userId, 'emotion_analyses');
-    const docRef = await addDoc(emotionAnalysesRef, {
+    
+    const analysisData = {
       userId: userId,
       analysisTimestamp: serverTimestamp(),
       dominantEmotion: analysis.emotion,
       emotionScores: JSON.stringify({ [analysis.emotion]: 1 }), // Storing for consistency
       inputSource: 'camera', // or 'upload'
       moodOverview: analysis.moodOverview,
-    });
+    };
     
+    // Use non-blocking add with error handling
+    const docPromise = addDocumentNonBlocking(emotionAnalysesRef, analysisData);
+    
+    const docRef = await docPromise;
+
     return { error: null, analysis: {...analysis, analysisId: docRef.id}, musicSuggestion: null };
-  } catch (error) {
-    console.error(error);
-    return { error: 'Failed to analyze emotion. Please try again.', analysis: null, musicSuggestion: null };
+  } catch (error: any) {
+    // This will catch errors from analyzeUserEmotionFromImage or if await docPromise fails for non-permission reasons
+    return { error: error.message || 'Failed to analyze emotion. Please try again.', analysis: null, musicSuggestion: null };
   }
 }
 
@@ -79,19 +85,22 @@ export async function getMusicSuggestion(prevState: any, formData: FormData) {
     const musicSuggestion = await suggestSoothingMusic({ emotion });
 
     // Save to Firestore
-    const { firestore } = initializeFirebase();
+    const { firestore } = getSdks(initializeFirebase().firebaseApp);
     const musicSuggestionsRef = collection(firestore, 'users', userId, 'emotion_analyses', analysisId, 'suggested_music');
-    await addDoc(musicSuggestionsRef, {
+
+    const musicData = {
       emotionAnalysisId: analysisId,
       trackName: musicSuggestion.musicSuggestion, // Assuming the whole suggestion is the track name
       artistName: 'AI',
       musicUrl: '#', // Placeholder URL
       justification: `Suggested for ${emotion} mood.`,
-    });
+    };
+
+    // Use non-blocking add with error handling
+    addDocumentNonBlocking(musicSuggestionsRef, musicData);
 
     return { ...prevState, error: null, musicSuggestion };
-  } catch (error) {
-    console.error(error);
-    return { ...prevState, error: 'Failed to get music suggestion. Please try again.', musicSuggestion: null };
+  } catch (error: any) {
+    return { ...prevState, error: error.message || 'Failed to get music suggestion. Please try again.', musicSuggestion: null };
   }
 }
