@@ -1,11 +1,10 @@
 'use client';
 
-import { useEffect, useActionState } from 'react';
+import { useEffect } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useFormStatus } from 'react-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
-import { useForm } from 'react-hook-form';
+import { useForm, SubmitHandler } from 'react-hook-form';
 import * as z from 'zod';
 import { Loader2, LogIn, UserPlus, Fingerprint } from 'lucide-react';
 
@@ -16,9 +15,12 @@ import { Input } from '@/components/ui/input';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { AppLogo } from '@/components/layout/AppLogo';
 import { useToast } from '@/hooks/use-toast';
-import { useUser } from '@/firebase';
-
-import { login, signup, anonymousLogin } from './actions';
+import { useUser, useFirebase } from '@/firebase';
+import {
+  initiateEmailSignUp,
+  initiateEmailSignIn,
+  initiateAnonymousSignIn,
+} from '@/firebase/non-blocking-login';
 
 const loginSchema = z.object({
   email: z.string().email({ message: 'Please enter a valid email address.' }),
@@ -30,35 +32,30 @@ const signupSchema = z.object({
   password: z.string().min(6, { message: 'Password must be at least 6 characters.' }),
 });
 
-function SubmitButton({ icon: Icon, text }: { icon: React.ElementType, text: string }) {
-  const { pending } = useFormStatus();
+type LoginValues = z.infer<typeof loginSchema>;
+type SignupValues = z.infer<typeof signupSchema>;
+
+function SubmitButton({ icon: Icon, text, isSubmitting }: { icon: React.ElementType, text: string, isSubmitting: boolean }) {
   return (
-    <Button type="submit" className="w-full" disabled={pending}>
-      {pending ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Icon className="mr-2 h-4 w-4" />}
-      {pending ? 'Please wait...' : text}
+    <Button type="submit" className="w-full" disabled={isSubmitting}>
+      {isSubmitting ? <Loader2 className="mr-2 h-4 w-4 animate-spin" /> : <Icon className="mr-2 h-4 w-4" />}
+      {isSubmitting ? 'Please wait...' : text}
     </Button>
   );
 }
 
-const initialLoginState = { error: null, success: false };
-const initialSignupState = { error: null, success: false };
-const initialAnonState = { error: null, success: false };
-
 export default function LoginPage() {
   const { user, isUserLoading } = useUser();
+  const { auth } = useFirebase();
   const router = useRouter();
   const { toast } = useToast();
 
-  const [loginState, loginAction] = useActionState(login, initialLoginState);
-  const [signupState, signupAction] = useActionState(signup, initialSignupState);
-  const [anonState, anonLoginAction] = useActionState(anonymousLogin, initialAnonState);
-
-  const loginForm = useForm<z.infer<typeof loginSchema>>({
+  const loginForm = useForm<LoginValues>({
     resolver: zodResolver(loginSchema),
     defaultValues: { email: '', password: '' },
   });
 
-  const signupForm = useForm<z.infer<typeof signupSchema>>({
+  const signupForm = useForm<SignupValues>({
     resolver: zodResolver(signupSchema),
     defaultValues: { email: '', password: '' },
   });
@@ -69,11 +66,34 @@ export default function LoginPage() {
     }
   }, [user, isUserLoading, router]);
 
-  useEffect(() => {
-    if (loginState.error) toast({ variant: 'destructive', title: 'Login Failed', description: loginState.error });
-    if (signupState.error) toast({ variant: 'destructive', title: 'Sign Up Failed', description: signupState.error });
-    if (anonState.error) toast({ variant: 'destructive', title: 'Anonymous Login Failed', description: anonState.error });
-  }, [loginState.error, signupState.error, anonState.error, toast]);
+  const handleLogin: SubmitHandler<LoginValues> = async (data) => {
+    if (!auth) return;
+    try {
+      initiateEmailSignIn(auth, data.email, data.password);
+      // The onAuthStateChanged listener in the provider will handle the redirect
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Login Failed', description: error.message });
+    }
+  };
+
+  const handleSignup: SubmitHandler<SignupValues> = async (data) => {
+    if (!auth) return;
+    try {
+      initiateEmailSignUp(auth, data.email, data.password);
+      // The onAuthStateChanged listener in the provider will handle the redirect
+    } catch (error: any) {
+      toast({ variant: 'destructive', title: 'Sign Up Failed', description: error.message });
+    }
+  };
+
+  const handleAnonymousLogin = async () => {
+    if (!auth) return;
+    try {
+      initiateAnonymousSignIn(auth);
+    } catch (error: any) {
+       toast({ variant: 'destructive', title: 'Anonymous Login Failed', description: error.message });
+    }
+  };
 
 
   if (isUserLoading || user) {
@@ -106,7 +126,7 @@ export default function LoginPage() {
               </CardHeader>
               <CardContent>
                 <Form {...loginForm}>
-                  <form action={loginAction} className="space-y-4">
+                  <form onSubmit={loginForm.handleSubmit(handleLogin)} className="space-y-4">
                     <FormField
                       control={loginForm.control}
                       name="email"
@@ -133,7 +153,7 @@ export default function LoginPage() {
                         </FormItem>
                       )}
                     />
-                    <SubmitButton icon={LogIn} text="Login" />
+                    <SubmitButton icon={LogIn} text="Login" isSubmitting={loginForm.formState.isSubmitting} />
                   </form>
                 </Form>
               </CardContent>
@@ -147,7 +167,7 @@ export default function LoginPage() {
               </CardHeader>
               <CardContent>
                 <Form {...signupForm}>
-                  <form action={signupAction} className="space-y-4">
+                  <form onSubmit={signupForm.handleSubmit(handleSignup)} className="space-y-4">
                     <FormField
                       control={signupForm.control}
                       name="email"
@@ -174,7 +194,7 @@ export default function LoginPage() {
                         </FormItem>
                       )}
                     />
-                    <SubmitButton icon={UserPlus} text="Sign Up" />
+                    <SubmitButton icon={UserPlus} text="Sign Up" isSubmitting={signupForm.formState.isSubmitting} />
                   </form>
                 </Form>
               </CardContent>
@@ -184,7 +204,7 @@ export default function LoginPage() {
         <div className="mt-4">
             <Card>
                 <CardContent className="p-4">
-                    <form action={anonLoginAction} className='w-full'>
+                    <form onSubmit={(e) => { e.preventDefault(); handleAnonymousLogin(); }} className='w-full'>
                         <Button type="submit" variant="secondary" className="w-full">
                             <Fingerprint className="mr-2 h-4 w-4" />
                             Continue as Guest
