@@ -3,7 +3,7 @@
 import * as React from 'react';
 import Link from 'next/link';
 import { PanelLeft, Search } from 'lucide-react';
-import { usePathname } from 'next/navigation';
+import { usePathname, useRouter } from 'next/navigation';
 
 import { cn } from '@/lib/utils';
 import { Button } from '@/components/ui/button';
@@ -13,6 +13,8 @@ import { TooltipProvider } from '@/components/ui/tooltip';
 import { AppLogo } from '@/components/layout/AppLogo';
 import { UserNav } from '@/components/dashboard/UserNav';
 import { DashboardNav } from '@/components/dashboard/DashboardNav';
+import { useUser } from '@/firebase';
+import { Skeleton } from '@/components/ui/skeleton';
 
 export default function DashboardLayout({
   children,
@@ -20,7 +22,43 @@ export default function DashboardLayout({
   children: React.ReactNode;
 }) {
   const [isCollapsed, setIsCollapsed] = React.useState(false);
-  
+  const { user, isUserLoading } = useUser();
+  const router = useRouter();
+
+  React.useEffect(() => {
+    if (!isUserLoading && !user) {
+      router.replace('/login');
+    }
+  }, [isUserLoading, user, router]);
+
+  if (isUserLoading || !user) {
+    return (
+      <div className="flex min-h-screen w-full flex-col">
+        <div className="flex flex-1">
+          <aside className="hidden w-60 flex-col border-r bg-background p-4 sm:flex">
+            <Skeleton className="h-16 w-full" />
+            <div className="mt-4 space-y-2">
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+              <Skeleton className="h-8 w-full" />
+            </div>
+          </aside>
+          <main className="flex-1 p-6">
+            <header className="mb-6 flex items-center justify-between">
+              <Skeleton className="h-10 w-48" />
+              <Skeleton className="h-10 w-10 rounded-full" />
+            </header>
+            <div className="grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+              <Skeleton className="h-48 w-full" />
+              <Skeleton className="h-48 w-full" />
+              <Skeleton className="h-48 w-full" />
+            </div>
+          </main>
+        </div>
+      </div>
+    );
+  }
+
   return (
     <TooltipProvider>
       <div className="flex min-h-screen w-full flex-col bg-muted/40">

@@ -13,6 +13,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { AppLogo } from '@/components/layout/AppLogo';
 import { PlaceHolderImages } from '@/lib/placeholder-images';
+import { GetStartedButton } from '@/components/layout/GetStartedButton';
 
 const features = [
   {
@@ -58,9 +59,7 @@ export default function Home() {
             <AppLogo className="h-8 w-8" />
             <span className="text-xl font-bold tracking-tight">Mindful Mirror</span>
           </Link>
-          <Button asChild>
-            <Link href="/dashboard">Get Started</Link>
-          </Button>
+          <GetStartedButton />
         </nav>
       </header>
 
