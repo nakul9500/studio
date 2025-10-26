@@ -1,6 +1,7 @@
 'use client';
 
-import { useRef, useState, useEffect, useActionState } from 'react';
+import { useRef, useState, useEffect } from 'react';
+import { useActionState } from 'react';
 import { useFormStatus } from 'react-dom';
 import Image from 'next/image';
 import { Camera, Upload, Smile, Music, Loader2, AlertCircle } from 'lucide-react';
@@ -11,7 +12,7 @@ import { Button } from '@/components/ui/button';
 import { Alert, AlertDescription, AlertTitle } from '@/components/ui/alert';
 import { useToast } from '@/hooks/use-toast';
 import { getEmotionFromImage, getMusicSuggestion } from '@/app/dashboard/emotion-check/actions';
-import { useMoodHistory } from '@/hooks/use-mood-history';
+import { useUser } from '@/firebase';
 
 function SubmitButton({ children, ...props }: React.ComponentProps<typeof Button>) {
   const { pending } = useFormStatus();
@@ -40,7 +41,7 @@ const initialState = {
 };
 
 export function EmotionChecker() {
-  const { addMoodEntry } = useMoodHistory();
+  const { user } = useUser();
   const [state, formAction] = useActionState(getEmotionFromImage, initialState);
   const [musicState, musicFormAction] = useActionState(getMusicSuggestion, state);
   
@@ -119,13 +120,6 @@ export function EmotionChecker() {
   }, [activeTab]);
 
   useEffect(() => {
-    if(state.analysis?.emotion) {
-      addMoodEntry(state.analysis.emotion);
-    }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [state.analysis]);
-
-  useEffect(() => {
     if (state.error) {
       toast({
         variant: 'destructive',
@@ -168,9 +162,10 @@ export function EmotionChecker() {
                     <Image src={imagePreview} alt="Captured preview" width={640} height={480} className="rounded-md aspect-video object-cover" />
                     <form action={formAction}>
                       <input type="hidden" name="photoDataUri" value={imagePreview} />
+                      {user && <input type="hidden" name="userId" value={user.uid} />}
                       <div className="flex gap-2">
                         <Button onClick={reset} variant="outline" className="w-full">Retake</Button>
-                        <SubmitButton className="w-full"><Smile className="mr-2 h-4 w-4" />Analyze</SubmitButton>
+                        <SubmitButton className="w-full" disabled={!user}><Smile className="mr-2 h-4 w-4" />Analyze</SubmitButton>
                       </div>
                     </form>
                   </div>
@@ -194,9 +189,10 @@ export function EmotionChecker() {
                     <Image src={imagePreview} alt="Uploaded preview" width={640} height={480} className="rounded-md aspect-video object-cover" />
                     <form action={formAction}>
                       <input type="hidden" name="photoDataUri" value={imagePreview} />
+                      {user && <input type="hidden" name="userId" value={user.uid} />}
                       <div className="flex gap-2">
                         <Button onClick={() => setImagePreview(null)} variant="outline" className="w-full">Choose another</Button>
-                        <SubmitButton className="w-full"><Smile className="mr-2 h-4 w-4" />Analyze</SubmitButton>
+                        <SubmitButton className="w-full" disabled={!user}><Smile className="mr-2 h-4 w-4" />Analyze</SubmitButton>
                       </div>
                     </form>
                   </div>
@@ -225,7 +221,9 @@ export function EmotionChecker() {
                 </div>
                 <form action={musicFormAction}>
                   <input type="hidden" name="emotion" value={state.analysis.emotion} />
-                  <MusicSubmitButton className="w-full"><Music className="mr-2 h-4 w-4" />Get Music Suggestion</MusicSubmitButton>
+                   {user && <input type="hidden" name="userId" value={user.uid} />}
+                   {state.analysis.analysisId && <input type="hidden" name="analysisId" value={state.analysis.analysisId} />}
+                  <MusicSubmitButton className="w-full" disabled={!user}><Music className="mr-2 h-4 w-4" />Get Music Suggestion</MusicSubmitButton>
                 </form>
               </div>
             ) : (

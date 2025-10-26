@@ -13,6 +13,7 @@ import { Form, FormControl, FormField, FormItem, FormLabel, FormMessage } from '
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 import { zodResolver } from '@hookform/resolvers/zod';
+import { useUser } from '@/firebase';
 
 import { performScreening } from '@/app/dashboard/screening/actions';
 
@@ -36,6 +37,7 @@ const initialState = {
 };
 
 export function DepressionScreener() {
+  const { user } = useUser();
   const [state, formAction] = useActionState(performScreening, initialState);
 
   const form = useForm<z.infer<typeof formSchema>>({
@@ -64,6 +66,7 @@ export function DepressionScreener() {
           </Alert>
           <Form {...form}>
             <form action={formAction} className="space-y-6">
+              <input type="hidden" name="userId" value={user?.uid} />
               <FormField
                 control={form.control}
                 name="emotionData"

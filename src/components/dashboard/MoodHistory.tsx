@@ -1,7 +1,7 @@
 'use client';
 
 import { useMemo } from 'react';
-import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip } from 'recharts';
+import { Bar, BarChart, ResponsiveContainer, XAxis, YAxis, Tooltip, CartesianGrid } from 'recharts';
 
 import { Card, CardContent, CardHeader, CardTitle, CardDescription } from '@/components/ui/card';
 import { useMoodHistory } from '@/hooks/use-mood-history';
@@ -42,6 +42,7 @@ export function MoodHistory() {
           emotionFrequency.length > 0 ? (
             <ResponsiveContainer width="100%" height={350}>
               <BarChart data={emotionFrequency}>
+                <CartesianGrid strokeDasharray="3 3" vertical={false} />
                 <XAxis
                   dataKey="name"
                   stroke="hsl(var(--foreground))"
@@ -64,6 +65,7 @@ export function MoodHistory() {
                     border: '1px solid hsl(var(--border))',
                     borderRadius: 'var(--radius)'
                   }}
+                  labelStyle={{ color: 'hsl(var(--foreground))' }}
                 />
                 <Bar dataKey="total" fill="hsl(var(--primary))" radius={[4, 4, 0, 0]} />
               </BarChart>

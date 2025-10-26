@@ -1,46 +1,54 @@
 'use client';
 
 import { useState, useEffect, useCallback } from 'react';
+import { collection, query, orderBy, onSnapshot, addDoc, serverTimestamp } from 'firebase/firestore';
+import { useFirebase } from '@/firebase';
 
 export interface MoodEntry {
+  id?: string;
   emotion: string;
-  timestamp: string;
+  timestamp: any; // Can be Date or Firestore Timestamp
 }
 
-const STORAGE_KEY = 'mindful-mirror-mood-history';
-
 export function useMoodHistory() {
+  const { firestore, user } = useFirebase();
   const [moodHistory, setMoodHistory] = useState<MoodEntry[]>([]);
   const [isLoaded, setIsLoaded] = useState(false);
 
   useEffect(() => {
-    try {
-      const storedHistory = window.localStorage.getItem(STORAGE_KEY);
-      if (storedHistory) {
-        setMoodHistory(JSON.parse(storedHistory));
-      }
-    } catch (error) {
-      console.error('Failed to load mood history from localStorage:', error);
-    }
-    setIsLoaded(true);
-  }, []);
-
-  const addMoodEntry = useCallback((emotion: string) => {
-    if (!emotion) return;
-    const newEntry: MoodEntry = {
-      emotion,
-      timestamp: new Date().toISOString(),
+    if (!user || !firestore) {
+      setIsLoaded(true);
+      return;
     };
-    setMoodHistory((prevHistory) => {
-      const updatedHistory = [newEntry, ...prevHistory];
-      try {
-        window.localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedHistory));
-      } catch (error) {
-        console.error('Failed to save mood history to localStorage:', error);
-      }
-      return updatedHistory;
+
+    const historyCollection = collection(firestore, 'users', user.uid, 'emotion_analyses');
+    const q = query(historyCollection, orderBy('analysisTimestamp', 'desc'));
+
+    const unsubscribe = onSnapshot(q, (snapshot) => {
+      const history: MoodEntry[] = snapshot.docs.map(doc => ({
+        id: doc.id,
+        emotion: doc.data().dominantEmotion,
+        timestamp: doc.data().analysisTimestamp?.toDate() || new Date(),
+      }));
+      setMoodHistory(history);
+      setIsLoaded(true);
+    }, (error) => {
+      console.error("Error fetching mood history:", error);
+      setIsLoaded(true);
     });
-  }, []);
+
+    return () => unsubscribe();
+  }, [user, firestore]);
+
+  const addMoodEntry = useCallback(async (emotion: string) => {
+    if (!emotion || !user || !firestore) return;
+    
+    // This is now handled by the `getEmotionFromImage` action
+    // which directly saves the full analysis.
+    // This function can be deprecated or repurposed if needed.
+    console.log("addMoodEntry is now implicitly handled by saving EmotionAnalysis documents.");
+
+  }, [user, firestore]);
 
   return { moodHistory, addMoodEntry, isLoaded };
 }
