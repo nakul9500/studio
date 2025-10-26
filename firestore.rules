@@ -1,0 +1,137 @@
+/**
+ * @fileoverview Firestore Security Rules for the Mindful Mirror application.
+ *
+ * Core Philosophy:
+ * This ruleset enforces a strict user-ownership model for personal data (emotion analyses, suggested music, depression screenings)
+ * and allows public read access to mental health resources. User data is secured under their respective /users/{userId} path.
+ *
+ * Data Structure:
+ * - /users/{userId}: Stores user profile information.
+ * - /users/{userId}/emotion_analyses/{emotionAnalysisId}: Stores emotion analysis results for a specific user.
+ * - /users/{userId}/emotion_analyses/{emotionAnalysisId}/suggested_music/{suggestedMusicId}: Stores music suggestions related to a particular emotion analysis.
+ * - /mental_health_resources/{mentalHealthResourceId}: Stores a list of mental health resources accessible by all users.
+ * - /users/{userId}/depression_screenings/{depressionScreeningId}: Stores depression screening results for a specific user.
+ *
+ * Key Security Decisions:
+ * - User listing is disallowed.
+ * - Mental health resources are publicly readable.
+ * - All write operations on user-specific data require the user to be the owner.
+ * - Data shape validation is minimized for prototyping. Only authorization-critical fields are validated.
+ *
+ * Denormalization for Authorization:
+ * - User-specific data (emotion analyses, suggested music, depression screenings) is nested under the /users/{userId} path,
+ *   allowing for simple ownership checks based on the path.
+ */
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    /**
+     * @description Secure user profiles. Only the owner can read and write their own profile.
+     * @path /users/{userId}
+     * @allow (create) - Authenticated user with matching UID can create their profile.
+     * @allow (get, list, update, delete) - Authenticated user can access their own profile.
+     * @deny (create) - Unauthenticated user cannot create a profile.
+     * @deny (get, list, update, delete) - Authenticated user cannot access another user's profile.
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if false;
+      allow create: if isOwner(userId) && request.resource.data.id == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.id == resource.data.id;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure emotion analysis entries. Only the owner can read and write their own emotion analysis entries.
+     * @path /users/{userId}/emotion_analyses/{emotionAnalysisId}
+     * @allow (create) - Authenticated user with matching UID can create an emotion analysis entry under their profile.
+     * @allow (get, list, update, delete) - Authenticated user can access their own emotion analysis entries.
+     * @deny (create) - Unauthenticated user cannot create an emotion analysis entry.
+     * @deny (get, list, update, delete) - Authenticated user cannot access another user's emotion analysis entries.
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId}/emotion_analyses/{emotionAnalysisId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Secure suggested music entries. Only the owner can read and write their own suggested music entries.
+     * @path /users/{userId}/emotion_analyses/{emotionAnalysisId}/suggested_music/{suggestedMusicId}
+     * @allow (create) - Authenticated user with matching UID can create a suggested music entry under their profile.
+     * @allow (get, list, update, delete) - Authenticated user can access their own suggested music entries.
+     * @deny (create) - Unauthenticated user cannot create a suggested music entry.
+     * @deny (get, list, update, delete) - Authenticated user cannot access another user's suggested music entries.
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId}/emotion_analyses/{emotionAnalysisId}/suggested_music/{suggestedMusicId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId);
+      allow update: if isExistingOwner(userId);
+      allow delete: if isExistingOwner(userId);
+    }
+
+    /**
+     * @description Mental health resources are publicly readable. Only authorized admins can create, update, and delete.
+     * @path /mental_health_resources/{mentalHealthResourceId}
+     * @allow (get, list) - Any user can read the mental health resources.
+     * @deny (create, update, delete) - No user can write mental health resources in this prototype.
+     * @principle Allows public read access, restricts writes.
+     */
+    match /mental_health_resources/{mentalHealthResourceId} {
+      allow get, list: if true;
+      allow create, update, delete: if false; // TODO: Add admin role check
+    }
+
+    /**
+     * @description Secure depression screening entries. Only the owner can read and write their own depression screening entries.
+     * @path /users/{userId}/depression_screenings/{depressionScreeningId}
+     * @allow (create) - Authenticated user with matching UID can create a depression screening entry under their profile.
+     * @allow (get, list, update, delete) - Authenticated user can access their own depression screening entries.
+     * @deny (create) - Unauthenticated user cannot create a depression screening entry.
+     * @deny (get, list, update, delete) - Authenticated user cannot access another user's depression screening entries.
+     * @principle Enforces document ownership for writes.
+     */
+    match /users/{userId}/depression_screenings/{depressionScreeningId} {
+      function isOwner(userId) {
+        return request.auth != null && request.auth.uid == userId;
+      }
+      function isExistingOwner(userId) {
+        return isOwner(userId) && resource != null;
+      }
+
+      allow get: if isOwner(userId);
+      allow list: if isOwner(userId);
+      allow create: if isOwner(userId) && request.resource.data.userId == userId;
+      allow update: if isExistingOwner(userId) && request.resource.data.userId == resource.data.userId;
+      allow delete: if isExistingOwner(userId);
+    }
+  }
+}
