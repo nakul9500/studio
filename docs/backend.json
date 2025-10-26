@@ -10,33 +10,34 @@
           "type": "string",
           "description": "Unique identifier for the User entity."
         },
-        "email": {
-          "type": "string",
-          "description": "Email address of the user.",
-          "format": "email"
-        },
         "createdAt": {
           "type": "string",
           "description": "Timestamp indicating when the user account was created.",
           "format": "date-time"
         },
-        "userType": {
+        "updatedAt": {
           "type": "string",
-          "description": "Type of user, defining access level and features available (e.g., normal, moderate, mentally ill)."
+          "description": "Timestamp indicating when the user account was last updated.",
+          "format": "date-time"
+        },
+        "tier": {
+          "type": "string",
+          "description": "The user's access tier. (free, moderate, ill)",
+          "format": "string"
         }
       },
       "required": [
         "id",
-        "email",
         "createdAt",
-        "userType"
+        "updatedAt",
+        "tier"
       ]
     },
     "EmotionAnalysis": {
       "$schema": "http://json-schema.org/draft-07/schema#",
       "title": "EmotionAnalysis",
       "type": "object",
-      "description": "Represents the result of an emotion analysis performed on a user's input.",
+      "description": "Represents the result of an emotion analysis performed on a user's input (image or camera feed).",
       "properties": {
         "id": {
           "type": "string",
@@ -46,72 +47,102 @@
           "type": "string",
           "description": "Reference to User. (Relationship: User 1:N EmotionAnalysis)"
         },
-        "analysisTimestamp": {
+        "timestamp": {
           "type": "string",
-          "description": "Timestamp of when the emotion analysis was performed.",
+          "description": "Timestamp indicating when the emotion analysis was performed.",
           "format": "date-time"
         },
-        "dominantEmotion": {
+        "emotion": {
           "type": "string",
-          "description": "The primary emotion detected in the analysis."
+          "description": "The detected emotion (e.g., 'happy', 'sad', 'angry')."
         },
-        "emotionScores": {
-          "type": "string",
-          "description": "Scores for each emotion detected, stored as a stringified JSON object."
+        "confidence": {
+          "type": "number",
+          "description": "The confidence score for the detected emotion (0-1)."
         },
         "inputSource": {
           "type": "string",
-          "description": "Source of the input for emotion analysis (e.g., 'camera', 'image upload')."
+          "description": "The source of the input for the emotion analysis (e.g., 'camera', 'image upload')."
         }
       },
       "required": [
         "id",
         "userId",
-        "analysisTimestamp",
-        "dominantEmotion",
-        "emotionScores",
+        "timestamp",
+        "emotion",
+        "confidence",
         "inputSource"
       ]
     },
-    "SuggestedMusic": {
+    "MoodTrackingEntry": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "SuggestedMusic",
+      "title": "MoodTrackingEntry",
       "type": "object",
-      "description": "Represents a music track suggested to a user based on their detected emotion.",
+      "description": "Represents a user's mood tracking entry, allowing them to log their mood over time.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the SuggestedMusic entity."
+          "description": "Unique identifier for the MoodTrackingEntry entity."
+        },
+        "userId": {
+          "type": "string",
+          "description": "Reference to User. (Relationship: User 1:N MoodTrackingEntry)"
+        },
+        "date": {
+          "type": "string",
+          "description": "The date when the mood was tracked.",
+          "format": "date-time"
+        },
+        "mood": {
+          "type": "string",
+          "description": "The user-reported mood for the day (e.g., 'good', 'neutral', 'bad')."
+        },
+        "notes": {
+          "type": "string",
+          "description": "Optional notes or comments about the user's mood."
+        }
+      },
+      "required": [
+        "id",
+        "userId",
+        "date",
+        "mood"
+      ]
+    },
+    "MusicRecommendation": {
+      "$schema": "http://json-schema.org/draft-07/schema#",
+      "title": "MusicRecommendation",
+      "type": "object",
+      "description": "Represents a music recommendation based on the user's detected emotion.",
+      "properties": {
+        "id": {
+          "type": "string",
+          "description": "Unique identifier for the MusicRecommendation entity."
         },
         "emotionAnalysisId": {
           "type": "string",
-          "description": "Reference to EmotionAnalysis. (Relationship: EmotionAnalysis 1:N SuggestedMusic)"
+          "description": "Reference to EmotionAnalysis. (Relationship: EmotionAnalysis 1:N MusicRecommendation)"
         },
-        "trackName": {
+        "songTitle": {
           "type": "string",
-          "description": "Name of the suggested music track."
+          "description": "The title of the recommended song."
         },
-        "artistName": {
+        "artist": {
           "type": "string",
-          "description": "Name of the artist of the suggested music track."
+          "description": "The artist of the recommended song."
         },
-        "musicUrl": {
+        "url": {
           "type": "string",
-          "description": "URL where the music track can be accessed.",
+          "description": "A URL where the user can listen to the song.",
           "format": "uri"
-        },
-        "justification": {
-          "type": "string",
-          "description": "Reasoning behind suggesting this particular music track for the detected emotion."
         }
       },
       "required": [
         "id",
         "emotionAnalysisId",
-        "trackName",
-        "artistName",
-        "musicUrl",
-        "justification"
+        "songTitle",
+        "artist",
+        "url"
       ]
     },
     "MentalHealthResource": {
@@ -124,73 +155,65 @@
           "type": "string",
           "description": "Unique identifier for the MentalHealthResource entity."
         },
-        "resourceName": {
+        "title": {
           "type": "string",
-          "description": "Name of the mental health resource."
-        },
-        "resourceType": {
-          "type": "string",
-          "description": "Type of the mental health resource (e.g., 'article', 'helpline', 'website')."
-        },
-        "resourceLink": {
-          "type": "string",
-          "description": "Link or contact information for accessing the mental health resource.",
-          "format": "uri"
+          "description": "The title of the mental health resource."
         },
         "description": {
           "type": "string",
-          "description": "Brief description of the mental health resource."
+          "description": "A brief description of the resource."
         },
-        "targetUserTypes": {
-          "type": "array",
-          "description": "List of user types this resource is relevant for (e.g., ['moderate', 'mentally ill']).",
-          "items": {
-            "type": "string"
-          }
+        "url": {
+          "type": "string",
+          "description": "A URL to the mental health resource.",
+          "format": "uri"
+        },
+        "category": {
+          "type": "string",
+          "description": "Category for the mental health resource(e.g. article, hotline, therapist)."
         }
       },
       "required": [
         "id",
-        "resourceName",
-        "resourceType",
-        "resourceLink",
+        "title",
         "description",
-        "targetUserTypes"
+        "url",
+        "category"
       ]
     },
-    "DepressionScreening": {
+    "DepressionScreeningResult": {
       "$schema": "http://json-schema.org/draft-07/schema#",
-      "title": "DepressionScreening",
+      "title": "DepressionScreeningResult",
       "type": "object",
-      "description": "Represents the result of a depression screening performed on a user.",
+      "description": "Represents the results of a depression screening based on emotion data.",
       "properties": {
         "id": {
           "type": "string",
-          "description": "Unique identifier for the DepressionScreening entity."
+          "description": "Unique identifier for the DepressionScreeningResult entity."
         },
         "userId": {
           "type": "string",
-          "description": "Reference to User. (Relationship: User 1:N DepressionScreening)"
+          "description": "Reference to User. (Relationship: User 1:N DepressionScreeningResult)"
         },
-        "screeningDate": {
+        "date": {
           "type": "string",
-          "description": "Date when the depression screening was conducted.",
+          "description": "The date when the screening was performed.",
           "format": "date-time"
         },
-        "screeningScore": {
+        "score": {
           "type": "number",
-          "description": "Score obtained from the depression screening."
+          "description": "The score from the depression screening."
         },
         "recommendations": {
           "type": "string",
-          "description": "AI generated recommendations based on screening result."
+          "description": "Recommendations based on the screening results."
         }
       },
       "required": [
         "id",
         "userId",
-        "screeningDate",
-        "screeningScore",
+        "date",
+        "score",
         "recommendations"
       ]
     }
@@ -210,96 +233,112 @@
           "schema": {
             "$ref": "#/backend/entities/User"
           },
-          "description": "Stores user profile information. The 'userId' parameter is used for path-based ownership.",
+          "description": "Stores user profile data. Only the user can access their own profile.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier for the user."
+              "description": "The unique identifier of the user."
             }
           ]
         }
       },
       {
-        "path": "/users/{userId}/emotion_analyses/{emotionAnalysisId}",
+        "path": "/users/{userId}/emotionAnalyses/{emotionAnalysisId}",
         "definition": {
           "entityName": "EmotionAnalysis",
           "schema": {
             "$ref": "#/backend/entities/EmotionAnalysis"
           },
-          "description": "Stores emotion analysis results for a specific user. The 'userId' parameter is used for path-based ownership.",
+          "description": "Stores emotion analysis results specific to each user. Implements hierarchical path structure to establish ownership.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier for the user."
+              "description": "The unique identifier of the user."
             },
             {
               "name": "emotionAnalysisId",
-              "description": "The unique identifier for the emotion analysis."
+              "description": "The unique identifier of the emotion analysis."
             }
           ]
         }
       },
       {
-        "path": "/users/{userId}/emotion_analyses/{emotionAnalysisId}/suggested_music/{suggestedMusicId}",
+        "path": "/users/{userId}/moodTrackingEntries/{moodTrackingEntryId}",
         "definition": {
-          "entityName": "SuggestedMusic",
+          "entityName": "MoodTrackingEntry",
           "schema": {
-            "$ref": "#/backend/entities/SuggestedMusic"
+            "$ref": "#/backend/entities/MoodTrackingEntry"
           },
-          "description": "Stores music suggestions related to a particular emotion analysis for a user.  The 'userId' parameter is used for path-based ownership.",
+          "description": "Stores mood tracking entries for each user, following the same ownership pattern as emotion analysis data.",
           "params": [
             {
               "name": "userId",
-              "description": "The unique identifier for the user."
+              "description": "The unique identifier of the user."
             },
             {
-              "name": "emotionAnalysisId",
-              "description": "The unique identifier for the emotion analysis."
-            },
-            {
-              "name": "suggestedMusicId",
-              "description": "The unique identifier for the suggested music."
+              "name": "moodTrackingEntryId",
+              "description": "The unique identifier of the mood tracking entry."
             }
           ]
         }
       },
       {
-        "path": "/mental_health_resources/{mentalHealthResourceId}",
+        "path": "/users/{userId}/depressionScreeningResults/{depressionScreeningResultId}",
+        "definition": {
+          "entityName": "DepressionScreeningResult",
+          "schema": {
+            "$ref": "#/backend/entities/DepressionScreeningResult"
+          },
+          "description": "Stores depression screening results for each user. Isolates sensitive screening data to each user, maintaining data privacy.",
+          "params": [
+            {
+              "name": "userId",
+              "description": "The unique identifier of the user."
+            },
+            {
+              "name": "depressionScreeningResultId",
+              "description": "The unique identifier of the depression screening result."
+            }
+          ]
+        }
+      },
+      {
+        "path": "/mentalHealthResources/{mentalHealthResourceId}",
         "definition": {
           "entityName": "MentalHealthResource",
           "schema": {
             "$ref": "#/backend/entities/MentalHealthResource"
           },
-          "description": "Stores a list of mental health resources accessible by all users. Access to resources can be filtered by 'targetUserTypes' field.",
+          "description": "Stores a curated list of mental health resources. This collection is separate from user-specific data.",
           "params": [
             {
               "name": "mentalHealthResourceId",
-              "description": "The unique identifier for the mental health resource."
+              "description": "The unique identifier of the mental health resource."
             }
           ]
         }
       },
       {
-        "path": "/users/{userId}/depression_screenings/{depressionScreeningId}",
+        "path": "/emotionAnalysis/{emotionAnalysisId}/musicRecommendations/{musicRecommendationId}",
         "definition": {
-          "entityName": "DepressionScreening",
+          "entityName": "MusicRecommendation",
           "schema": {
-            "$ref": "#/backend/entities/DepressionScreening"
+            "$ref": "#/backend/entities/MusicRecommendation"
           },
-          "description": "Stores depression screening results for a specific user. The 'userId' parameter is used for path-based ownership.",
+          "description": "Stores music recommendations for each emotion analysis.",
           "params": [
             {
-              "name": "userId",
-              "description": "The unique identifier for the user."
+              "name": "emotionAnalysisId",
+              "description": "The unique identifier of the emotion analysis."
             },
             {
-              "name": "depressionScreeningId",
-              "description": "The unique identifier for the depression screening."
+              "name": "musicRecommendationId",
+              "description": "The unique identifier of the music recommendation."
             }
           ]
         }
       }
     ],
-    "reasoning": "The Firestore structure is designed to support the Mindful Mirror application's core features, including emotion recognition, personalized music suggestions, mood tracking, depression screening, and mental health resource access, while prioritizing security, scalability, and debuggability. It adheres to the core design principles of Authorization Independence, Clarity of Intent, DBAC (Database-Based Access Control), and QAPs (Rules are Not Filters). Authorization independence is achieved through denormalization. For example, access to a user's emotion analysis data, suggested music, and depression screenings is determined by the user's ID in the path, avoiding the need for `get()` calls in security rules. Data is structurally segregated into collections like `users`, `emotion_analyses`, `suggested_music`, `mental_health_resources` and `depression_screenings` to maintain a homogeneous security posture. This allows for simple rules focused on data ownership or role-based access. The structure supports QAPs by segregating data based on access requirements, preventing the need to filter data based on user roles or permissions within the rules themselves."
+    "reasoning": "The Firestore structure is designed to support the Mindful Mirror application's core features, focusing on emotion recognition, personalized music recommendations, mood tracking, depression screening, and mental health resources, while prioritizing user privacy and data security. The structure utilizes hierarchical paths for user-owned data and segregates data based on access needs.  Authorization Independence is achieved via path-based ownership and a tiered approach to data access. The design accommodates QAPs through structural segregation, ensuring that listing operations can be secured effectively.\n\n*   `/users/{userId}`: Stores user profile data. This enables simple, path-based ownership security rules, ensuring that only the user can access their own profile.\n*   `/users/{userId}/emotionAnalyses/{emotionAnalysisId}`: Stores emotion analysis results specific to each user. The `emotionAnalyses` collection is a subcollection of `users`, implementing a hierarchical path structure to establish ownership and secure access to emotion analysis data.\n*   `/users/{userId}/moodTrackingEntries/{moodTrackingEntryId}`: Stores mood tracking entries for each user, following the same ownership pattern as emotion analysis data.\n*   `/users/{userId}/depressionScreeningResults/{depressionScreeningResultId}`: Stores depression screening results for each user. This isolates sensitive screening data to each user, maintaining data privacy.\n*   `/mentalHealthResources/{mentalHealthResourceId}`: Stores a curated list of mental health resources. This collection is separate from user-specific data, allowing for broader access to resources while maintaining segregation of user-specific information.\n\nThis structure facilitates simple and robust security rules. Path-based ownership (`/users/{userId}/...`) ensures that only a user can access their own data. Structural segregation allows different security rules to be applied to user data versus mental health resources. The tiered access model is implicitly supported by the path-based ownership model."
   }
 }
