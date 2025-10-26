@@ -1,9 +1,9 @@
 'use client';
 
-import { useEffect } from 'react';
+import { useEffect, useActionState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
-import { useFormState, useFormStatus } from 'react-dom';
+import { useFormStatus } from 'react-dom';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useForm } from 'react-hook-form';
 import * as z from 'zod';
@@ -49,9 +49,9 @@ export default function LoginPage() {
   const router = useRouter();
   const { toast } = useToast();
 
-  const [loginState, loginAction] = useFormState(login, initialLoginState);
-  const [signupState, signupAction] = useFormState(signup, initialSignupState);
-  const [anonState, anonLoginAction] = useFormState(anonymousLogin, initialAnonState);
+  const [loginState, loginAction] = useActionState(login, initialLoginState);
+  const [signupState, signupAction] = useActionState(signup, initialSignupState);
+  const [anonState, anonLoginAction] = useActionState(anonymousLogin, initialAnonState);
 
   const loginForm = useForm<z.infer<typeof loginSchema>>({
     resolver: zodResolver(loginSchema),
